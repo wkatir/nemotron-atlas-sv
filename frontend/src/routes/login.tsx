@@ -44,6 +44,10 @@ function Login() {
             <ThemeSwitcher />
           </div>
         </div>
+        <div className="space-y-1 text-center">
+          <p className="text-sm font-medium">{t("app.tagline")}</p>
+          <p className="text-xs text-muted-foreground">{t("app.purpose")}</p>
+        </div>
         <LoginForm />
         <p className="text-balance text-center text-xs text-muted-foreground">
           {t("analysis.disclaimer")}

@@ -13,6 +13,7 @@ import {
 import { useRequireAuth } from "@/lib/use-require-auth"
 import { getStats, type StatItem, type StatsResponse } from "@/lib/api"
 import { AppShell } from "@/components/app-shell"
+import { ElSalvadorMap } from "@/components/el-salvador-map"
 import {
   Card,
   CardContent,
@@ -21,6 +22,14 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import {
   ChartContainer,
   ChartLegend,
@@ -217,6 +226,53 @@ function StatsDonutChart({
   )
 }
 
+function DistributionTable({
+  title,
+  description,
+  data,
+  total,
+}: {
+  title: string
+  description: string
+  data: StatItem[]
+  total: number
+}) {
+  const { t } = useTranslation()
+  const rows = [...data].sort((a, b) => b.count - a.count)
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-10">#</TableHead>
+              <TableHead>{t("dashboard.tableName")}</TableHead>
+              <TableHead className="text-right">{t("dashboard.tablePeople")}</TableHead>
+              <TableHead className="text-right">{t("dashboard.tableShare")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((r, i) => (
+              <TableRow key={r.key}>
+                <TableCell className="tabular-nums text-muted-foreground">{i + 1}</TableCell>
+                <TableCell className="font-medium">{r.key}</TableCell>
+                <TableCell className="text-right tabular-nums">{r.count.toLocaleString()}</TableCell>
+                <TableCell className="text-right tabular-nums text-muted-foreground">
+                  {total ? ((r.count / total) * 100).toFixed(1) : "0"}%
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  )
+}
+
 function Dashboard() {
   const { t } = useTranslation()
   const { session, isPending } = useRequireAuth()
@@ -396,6 +452,21 @@ function Dashboard() {
         )}
       </div>
 
+      {/* Mapa de El Salvador (atlas) */}
+      {loading || !stats ? (
+        <Skeleton className="h-[400px] w-full" />
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t("dashboard.mapTitle")}</CardTitle>
+            <CardDescription>{t("dashboard.mapDesc")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ElSalvadorMap data={byDept} />
+          </CardContent>
+        </Card>
+      )}
+
       {/* Charts */}
       {loading || !stats ? (
         <div className="space-y-6">
@@ -457,6 +528,22 @@ function Dashboard() {
             horizontal
             config={chartConfig}
           />
+
+          {/* Tablas con datos reales */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            <DistributionTable
+              title={t("dashboard.deptTableTitle")}
+              description={t("dashboard.deptTableDesc")}
+              data={byDept}
+              total={stats.total}
+            />
+            <DistributionTable
+              title={t("dashboard.muniTableTitle")}
+              description={t("dashboard.muniTableDesc")}
+              data={topMunicipalities}
+              total={stats.total}
+            />
+          </div>
         </div>
       )}
 

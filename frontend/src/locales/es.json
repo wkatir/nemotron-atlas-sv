@@ -1,7 +1,9 @@
 {
   "app": {
     "name": "nemotron Atlas",
-    "title": "nemotron Atlas"
+    "title": "nemotron Atlas",
+    "tagline": "Dimensioná y perfilá tu mercado en El Salvador con datos del Censo 2024.",
+    "purpose": "Describí a quién querés llegar y descubrí cuántas personas encajan, dónde están y qué perfil tienen. Sin estudios de mercado caros."
   },
   "nav": {
     "dashboard": "Inicio",
@@ -66,7 +68,7 @@
     "selectDepartment": "Seleccioná departamento",
     "area": "Área",
     "areaPlaceholder": "Urbano / Rural / Ambos",
-    "analyzing": "Analizando con Claude + D1...",
+    "analyzing": "Analizando con IA + D1...",
     "analyze": "Analizar",
     "clear": "Limpiar",
     "viewDashboard": "Ver dashboard de stats",
@@ -77,7 +79,7 @@
     "marketSize": "Tamaño estimado de tu mercado",
     "personsFit": "personas encajan con tu mercado",
     "summary": "Resumen",
-    "summaryDesc": "Narración generada por Claude a partir de los conteos reales",
+    "summaryDesc": "Narración generada por IA a partir de los conteos reales",
     "byDepartmentChart": "Por departamento",
     "byAgeBand": "Por banda de edad",
     "byEducationChart": "Por nivel educativo",
@@ -137,7 +139,17 @@
     "distributionByDeptDesc": "Conteo real vía SQL sobre el dataset Nemotron (Censo 2024)",
     "allDepartments": "Por departamento (todos)",
     "byEducation": "Por nivel educativo",
-    "realCounts": "Estos son conteos reales de la base (sin filtros). Para dimensionar un mercado específico usá el chat de análisis."
+    "realCounts": "Estos son conteos reales de la base (sin filtros). Para dimensionar un mercado específico usá el chat de análisis.",
+    "deptTableTitle": "Detalle por departamento",
+    "deptTableDesc": "Conteo y participación de cada departamento",
+    "muniTableTitle": "Top municipios (detalle)",
+    "muniTableDesc": "Municipios con más personas en la base",
+    "tableName": "Nombre",
+    "tablePeople": "Personas",
+    "tableShare": "Participación",
+    "mapTitle": "Mapa de mercado",
+    "mapDesc": "Personas por departamento sobre el mapa de El Salvador (conteo real)",
+    "mapPeople": "personas"
   },
   "chat": {
     "title": "Análisis de mercado",

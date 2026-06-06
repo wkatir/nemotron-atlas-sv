@@ -10,6 +10,9 @@ export interface StatsResponse {
   byDepartment: StatItem[]
   byArea: StatItem[]
   byEducation: StatItem[]
+  bySex: StatItem[]
+  byMunicipality: StatItem[]
+  byAge: StatItem[]
 }
 
 export interface AnalyzeRequest {

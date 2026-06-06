@@ -1,15 +1,18 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { useEffect, useState } from "react"
+import { createFileRoute } from "@tanstack/react-router"
+import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useRequireAuth } from "@/lib/use-require-auth"
 import {
-  getStats,
-  analyze,
-  type StatsResponse,
-  type AnalyzeResponse,
-} from "@/lib/api"
+  BuildingIcon,
+  GraduationCapIcon,
+  MapPinnedIcon,
+  UsersIcon,
+  VenusIcon,
+  LandmarkIcon,
+} from "lucide-react"
+
+import { useRequireAuth } from "@/lib/use-require-auth"
+import { getStats, type StatItem, type StatsResponse } from "@/lib/api"
 import { AppShell } from "@/components/app-shell"
-import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -17,80 +20,221 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Textarea } from "@/components/ui/textarea"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Badge } from "@/components/ui/badge"
-import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
 import {
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  XAxis,
+  YAxis,
+} from "recharts"
 
 export const Route = createFileRoute("/")({
-  component: Analysis,
+  component: Dashboard,
 })
 
-const DEPARTAMENTOS = [
-  "Todos",
-  "Ahuachapán",
-  "Cabañas",
-  "Chalatenango",
-  "Cuscatlán",
-  "La Libertad",
-  "La Paz",
-  "La Unión",
-  "Morazán",
-  "San Miguel",
-  "San Salvador",
-  "San Vicente",
-  "Santa Ana",
-  "Sonsonate",
-  "Usulután",
-] as const
+const AGE_ORDER = ["0-17", "18-25", "26-35", "36-50", "51+"]
 
-const AREAS = [
-  { labelKey: "analysis.both", value: "ambos" },
-  { labelKey: "analysis.urban", value: "urbano" },
-  { labelKey: "analysis.rural", value: "rural" },
-] as const
+type MetricCardProps = {
+  label: string
+  value: string
+  hint?: string
+  icon: React.ComponentType<{ className?: string }>
+}
 
-type Department = (typeof DEPARTAMENTOS)[number]
-type Area = "ambos" | "urbano" | "rural"
+function MetricCard({ label, value, hint, icon: Icon }: MetricCardProps) {
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between">
+          <CardDescription>{label}</CardDescription>
+          <Icon className="size-5 text-muted-foreground" />
+        </div>
+        <CardTitle className="text-3xl font-semibold tracking-tight tabular-nums">
+          {value}
+        </CardTitle>
+      </CardHeader>
+      {hint && (
+        <CardContent className="pt-0">
+          <p className="text-sm text-muted-foreground">{hint}</p>
+        </CardContent>
+      )}
+    </Card>
+  )
+}
 
-function Analysis() {
+function StatsBarChart({
+  title,
+  description,
+  data,
+  angled = false,
+  horizontal = false,
+  config,
+}: {
+  title: string
+  description: string
+  data: StatItem[]
+  angled?: boolean
+  horizontal?: boolean
+  config: ChartConfig
+}) {
+  const { t } = useTranslation()
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {data.length === 0 ? (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            {t("dashboard.noData")}
+          </p>
+        ) : (
+          <ChartContainer config={config} className="h-[300px] w-full">
+            {horizontal ? (
+              <BarChart
+                data={data}
+                layout="vertical"
+                margin={{ top: 8, right: 16, left: 8, bottom: 0 }}
+              >
+                <CartesianGrid horizontal={false} />
+                <XAxis type="number" tickLine={false} axisLine={false} />
+                <YAxis
+                  type="category"
+                  dataKey="key"
+                  tickLine={false}
+                  axisLine={false}
+                  width={92}
+                  tickFormatter={(v: string) =>
+                    v.length > 14 ? v.slice(0, 13) + "…" : v
+                  }
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent indicator="dot" />}
+                />
+                <Bar dataKey="count" fill="var(--color-count)" radius={6} />
+              </BarChart>
+            ) : (
+              <BarChart
+                data={data}
+                margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+              >
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="key"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  angle={angled ? -30 : 0}
+                  textAnchor={angled ? "end" : "middle"}
+                  height={angled ? 72 : 28}
+                  tickFormatter={(v: string) =>
+                    v.length > 12 ? v.slice(0, 11) + "…" : v
+                  }
+                />
+                <YAxis tickLine={false} axisLine={false} width={36} />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent indicator="dot" />}
+                />
+                <Bar dataKey="count" fill="var(--color-count)" radius={6} />
+              </BarChart>
+            )}
+          </ChartContainer>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+const DONUT_COLORS = ["var(--primary)", "var(--chart-3)"]
+
+function StatsDonutChart({
+  title,
+  description,
+  data,
+  config,
+}: {
+  title: string
+  description: string
+  data: StatItem[]
+  config: ChartConfig
+}) {
+  const { t } = useTranslation()
+  const total = data.reduce((acc, d) => acc + d.count, 0)
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {data.length === 0 || total === 0 ? (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            {t("dashboard.noData")}
+          </p>
+        ) : (
+          <ChartContainer config={config} className="h-[300px] w-full">
+            <PieChart>
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent nameKey="key" hideLabel />}
+              />
+              <Pie
+                data={data}
+                dataKey="count"
+                nameKey="key"
+                innerRadius={60}
+                outerRadius={100}
+                strokeWidth={2}
+              >
+                {data.map((entry, index) => (
+                  <Cell
+                    key={entry.key}
+                    fill={DONUT_COLORS[index % DONUT_COLORS.length]}
+                  />
+                ))}
+              </Pie>
+              <ChartLegend content={<ChartLegendContent nameKey="key" />} />
+            </PieChart>
+          </ChartContainer>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+function Dashboard() {
   const { t } = useTranslation()
   const { session, isPending } = useRequireAuth()
-  const navigate = useNavigate()
-
-  const [idea, setIdea] = useState("")
-  const [department, setDepartment] = useState<Department>("Todos")
-  const [area, setArea] = useState<Area>("ambos")
 
   const [stats, setStats] = useState<StatsResponse | null>(null)
-
-  const [results, setResults] = useState<AnalyzeResponse | null>(null)
-  const [analyzeLoading, setAnalyzeLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let mounted = true
     async function load() {
+      setLoading(true)
       try {
         const s = await getStats()
         if (mounted) setStats(s)
       } catch (e) {
         console.error("getStats failed", e)
+      } finally {
+        if (mounted) setLoading(false)
       }
     }
     if (session) void load()
@@ -99,42 +243,88 @@ function Analysis() {
     }
   }, [session])
 
-  async function handleAnalyze() {
-    if (!idea.trim()) {
-      setError(t("analysis.emptyIdea"))
-      return
-    }
-    setError(null)
-    setAnalyzeLoading(true)
-    setResults(null)
+  const chartConfig = useMemo(
+    () =>
+      ({
+        count: { label: t("dashboard.persons"), color: "var(--primary)" },
+      }) satisfies ChartConfig,
+    [t]
+  )
 
-    const payload = {
-      idea: idea.trim(),
-      department: department === "Todos" ? undefined : department,
-      area: area === "ambos" ? null : area,
-    }
+  const byDept = useMemo(
+    () => (stats ? [...stats.byDepartment].sort((a, b) => b.count - a.count) : []),
+    [stats]
+  )
+  const byArea = useMemo(
+    () => (stats ? [...stats.byArea].sort((a, b) => b.count - a.count) : []),
+    [stats]
+  )
+  const byEdu = useMemo(
+    () => (stats ? [...stats.byEducation].sort((a, b) => b.count - a.count) : []),
+    [stats]
+  )
+  const bySex = useMemo(
+    () => (stats ? [...stats.bySex] : []),
+    [stats]
+  )
+  const byAge = useMemo(
+    () =>
+      stats
+        ? [...stats.byAge].sort(
+            (a, b) => AGE_ORDER.indexOf(a.key) - AGE_ORDER.indexOf(b.key)
+          )
+        : [],
+    [stats]
+  )
+  const topMunicipalities = useMemo(
+    () =>
+      stats
+        ? [...stats.byMunicipality]
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 10)
+        : [],
+    [stats]
+  )
 
-    try {
-      const res = await analyze(payload)
-      setResults(res)
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : t("analysis.analyzeError")
-      setError(msg)
-      if (msg.includes("unauthorized")) {
-        setTimeout(() => navigate({ to: "/login" }), 1200)
-      }
-    } finally {
-      setAnalyzeLoading(false)
-    }
-  }
+  const urbanCount =
+    byArea.find((a) => a.key.toLowerCase().startsWith("urb"))?.count ?? 0
+  const ruralCount =
+    byArea.find((a) => a.key.toLowerCase().startsWith("rur"))?.count ?? 0
+  const areaTotal = urbanCount + ruralCount
+  const urbanPct = areaTotal ? Math.round((urbanCount / areaTotal) * 100) : 0
+  const ruralPct = areaTotal ? 100 - urbanPct : 0
+  const topDept = byDept[0]
 
-  function resetForm() {
-    setIdea("")
-    setDepartment("Todos")
-    setArea("ambos")
-    setResults(null)
-    setError(null)
-  }
+  const femaleCount =
+    bySex.find((s) => s.key.toLowerCase().startsWith("fem"))?.count ?? 0
+  const sexTotal = bySex.reduce((acc, s) => acc + s.count, 0)
+  const femalePct = sexTotal ? Math.round((femaleCount / sexTotal) * 100) : 0
+  const municipalitiesCount = stats?.byMunicipality.length ?? 0
+
+  const sexConfig = useMemo(
+    () =>
+      ({
+        count: { label: t("dashboard.persons") },
+        Femenino: { label: t("dashboard.female"), color: "var(--primary)" },
+        Masculino: {
+          label: t("dashboard.male"),
+          color: "var(--muted-foreground)",
+        },
+      }) satisfies ChartConfig,
+    [t]
+  )
+  const areaConfig = useMemo(
+    () =>
+      ({
+        count: { label: t("dashboard.persons") },
+        urbano: { label: t("analysis.urban"), color: "var(--primary)" },
+        rural: {
+          label: t("analysis.rural"),
+          color: "var(--muted-foreground)",
+        },
+      }) satisfies ChartConfig,
+    [t]
+  )
 
   if (isPending || !session) {
     return (
@@ -145,357 +335,134 @@ function Analysis() {
     )
   }
 
-  const byDeptData =
-    results?.breakdown.byDepartment.map((d) => ({
-      key: d.key,
-      count: d.count,
-    })) || []
-
-  const byAgeData =
-    results?.breakdown.byAgeBand.map((d) => ({
-      key: d.key,
-      count: d.count,
-    })) || []
-
-  const byEduData =
-    results?.breakdown.byEducation.map((d) => ({
-      key: d.key,
-      count: d.count,
-    })) || []
-
-  const chartConfig = {
-    count: {
-      label: t("analysis.persons"),
-      color: "var(--primary)",
-    },
-  } satisfies ChartConfig
-
   return (
-    <AppShell title={t("nav.marketAnalysis")} user={session.user}>
-      {/* SECCIÓN 1 — intro */}
-      <section className="space-y-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">
-            {t("analysis.title")}
-          </h1>
-          {stats && (
-            <Badge variant="outline" className="tabular-nums">
-              {stats.total.toLocaleString()} {t("analysis.persons")}
-            </Badge>
-          )}
-        </div>
-        <p className="max-w-2xl text-muted-foreground">
-          {t("analysis.subtitle")}
-        </p>
-      </section>
+    <AppShell title={t("dashboard.title")} user={session.user}>
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight">
+          {t("dashboard.heading")}
+        </h1>
+        <p className="text-sm text-muted-foreground">{t("dashboard.subtitle")}</p>
+      </div>
 
-      {/* SECCIÓN 2 — protagonista inicial: el formulario */}
-      <Card className="border-primary/30 shadow-sm">
-        <CardHeader>
-          <CardTitle>{t("analysis.yourIdea")}</CardTitle>
-          <CardDescription>{t("analysis.ideaDesc")}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="idea">{t("analysis.whatDoYouSell")}</Label>
-            <Textarea
-              id="idea"
-              value={idea}
-              onChange={(e) => setIdea(e.target.value)}
-              placeholder={t("analysis.ideaPlaceholder")}
-              className="min-h-[120px]"
-              disabled={analyzeLoading}
+      {/* Metric cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {loading || !stats ? (
+          Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-32 w-full" />
+          ))
+        ) : (
+          <>
+            <MetricCard
+              label={t("dashboard.totalPersons")}
+              value={stats.total.toLocaleString()}
+              hint={t("dashboard.totalPersonsHint")}
+              icon={UsersIcon}
+            />
+            <MetricCard
+              label={t("dashboard.femalePct")}
+              value={`${femalePct}%`}
+              hint={t("dashboard.femalePctHint")}
+              icon={VenusIcon}
+            />
+            <MetricCard
+              label={t("dashboard.urbanVsRural")}
+              value={`${urbanPct}% / ${ruralPct}%`}
+              hint={t("dashboard.urbanVsRuralHint")}
+              icon={BuildingIcon}
+            />
+            <MetricCard
+              label={t("dashboard.departmentsCount")}
+              value={stats.byDepartment.length.toLocaleString()}
+              hint={t("dashboard.departmentsCountHint")}
+              icon={MapPinnedIcon}
+            />
+            <MetricCard
+              label={t("dashboard.municipalitiesCount")}
+              value={municipalitiesCount.toLocaleString()}
+              hint={t("dashboard.municipalitiesCountHint")}
+              icon={LandmarkIcon}
+            />
+            <MetricCard
+              label={t("dashboard.topDepartment")}
+              value={topDept?.key ?? "-"}
+              hint={
+                topDept
+                  ? `${topDept.count.toLocaleString()} ${t("dashboard.persons")}`
+                  : undefined
+              }
+              icon={GraduationCapIcon}
+            />
+          </>
+        )}
+      </div>
+
+      {/* Charts */}
+      {loading || !stats ? (
+        <div className="space-y-6">
+          <Skeleton className="h-[380px] w-full" />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Skeleton className="h-[380px] w-full" />
+            <Skeleton className="h-[380px] w-full" />
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Skeleton className="h-[380px] w-full" />
+            <Skeleton className="h-[380px] w-full" />
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <StatsBarChart
+            title={t("dashboard.byDepartmentTitle")}
+            description={t("dashboard.byDepartmentDesc")}
+            data={byDept}
+            angled
+            config={chartConfig}
+          />
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <StatsDonutChart
+              title={t("dashboard.bySexTitle")}
+              description={t("dashboard.bySexDesc")}
+              data={bySex}
+              config={sexConfig}
+            />
+            <StatsDonutChart
+              title={t("dashboard.byAreaPieTitle")}
+              description={t("dashboard.byAreaPieDesc")}
+              data={byArea}
+              config={areaConfig}
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="department">
-                {t("analysis.departmentFilter")}
-              </Label>
-              <Select
-                value={department}
-                onValueChange={(v) => setDepartment(v as Department)}
-                disabled={analyzeLoading}
-              >
-                <SelectTrigger id="department">
-                  <SelectValue placeholder={t("analysis.selectDepartment")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {DEPARTAMENTOS.map((d) => (
-                    <SelectItem key={d} value={d}>
-                      {d === "Todos" ? t("analysis.all") : d}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="area">{t("analysis.area")}</Label>
-              <Select
-                value={area}
-                onValueChange={(v) => setArea(v as Area)}
-                disabled={analyzeLoading}
-              >
-                <SelectTrigger id="area">
-                  <SelectValue placeholder={t("analysis.areaPlaceholder")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {AREAS.map((a) => (
-                    <SelectItem key={a.value} value={a.value}>
-                      {t(a.labelKey)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <StatsBarChart
+              title={t("dashboard.byAgeTitle")}
+              description={t("dashboard.byAgeDesc")}
+              data={byAge}
+              config={chartConfig}
+            />
+            <StatsBarChart
+              title={t("dashboard.byEducationTitle")}
+              description={t("dashboard.byEducationDesc")}
+              data={byEdu}
+              angled
+              config={chartConfig}
+            />
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            <Button
-              onClick={handleAnalyze}
-              disabled={analyzeLoading || !idea.trim()}
-            >
-              {analyzeLoading ? t("analysis.analyzing") : t("analysis.analyze")}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={resetForm}
-              disabled={analyzeLoading}
-            >
-              {t("analysis.clear")}
-            </Button>
-          </div>
-
-          {error && <p className="text-sm text-destructive">{error}</p>}
-        </CardContent>
-      </Card>
-
-      {/* SECCIÓN 3 — resultados */}
-      {analyzeLoading && (
-        <section className="space-y-8">
-          <Skeleton className="h-40 w-full" />
-          <Skeleton className="h-32 w-full" />
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <Skeleton className="h-64" />
-            <Skeleton className="h-64" />
-            <Skeleton className="h-64" />
-          </div>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-40" />
-            ))}
-          </div>
-        </section>
+          <StatsBarChart
+            title={t("dashboard.topMunicipalitiesTitle")}
+            description={t("dashboard.topMunicipalitiesDesc")}
+            data={topMunicipalities}
+            horizontal
+            config={chartConfig}
+          />
+        </div>
       )}
 
-      {results && !analyzeLoading && (
-        <section className="space-y-8">
-          {/* Protagonista: el número grande */}
-          <Card className="border-primary/30 bg-primary/5">
-            <CardHeader>
-              <CardDescription>{t("analysis.marketSize")}</CardDescription>
-              <CardTitle className="text-6xl font-semibold tracking-tighter tabular-nums">
-                {results.total.toLocaleString()}
-              </CardTitle>
-              <p className="text-lg text-muted-foreground">
-                {t("analysis.personsFit")}
-              </p>
-            </CardHeader>
-          </Card>
-
-          {/* Narración */}
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("analysis.summary")}</CardTitle>
-              <CardDescription>{t("analysis.summaryDesc")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-base leading-relaxed whitespace-pre-wrap">
-                {results.summary}
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Charts */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {t("analysis.byDepartmentChart")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {byDeptData.length > 0 ? (
-                  <ChartContainer
-                    config={chartConfig}
-                    className="h-[220px] w-full"
-                  >
-                    <BarChart data={byDeptData}>
-                      <CartesianGrid vertical={false} />
-                      <XAxis
-                        dataKey="key"
-                        tickLine={false}
-                        axisLine={false}
-                        tickMargin={8}
-                        angle={-35}
-                        textAnchor="end"
-                        height={70}
-                        tickFormatter={(v: string) =>
-                          v.length > 10 ? v.slice(0, 9) + "…" : v
-                        }
-                      />
-                      <YAxis tickLine={false} axisLine={false} />
-                      <ChartTooltip
-                        cursor={false}
-                        content={<ChartTooltipContent indicator="dot" />}
-                      />
-                      <Bar dataKey="count" fill="var(--color-count)" radius={4} />
-                    </BarChart>
-                  </ChartContainer>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    {t("analysis.noData")}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {t("analysis.byAgeBand")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {byAgeData.length > 0 ? (
-                  <ChartContainer
-                    config={chartConfig}
-                    className="h-[220px] w-full"
-                  >
-                    <BarChart data={byAgeData}>
-                      <CartesianGrid vertical={false} />
-                      <XAxis dataKey="key" tickLine={false} axisLine={false} />
-                      <YAxis tickLine={false} axisLine={false} />
-                      <ChartTooltip
-                        cursor={false}
-                        content={<ChartTooltipContent indicator="dot" />}
-                      />
-                      <Bar dataKey="count" fill="var(--color-count)" radius={4} />
-                    </BarChart>
-                  </ChartContainer>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    {t("analysis.noData")}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {t("analysis.byEducationChart")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {byEduData.length > 0 ? (
-                  <ChartContainer
-                    config={chartConfig}
-                    className="h-[220px] w-full"
-                  >
-                    <BarChart data={byEduData}>
-                      <CartesianGrid vertical={false} />
-                      <XAxis
-                        dataKey="key"
-                        tickLine={false}
-                        axisLine={false}
-                        tickMargin={8}
-                        angle={-25}
-                        textAnchor="end"
-                        height={60}
-                      />
-                      <YAxis tickLine={false} axisLine={false} />
-                      <ChartTooltip
-                        cursor={false}
-                        content={<ChartTooltipContent indicator="dot" />}
-                      />
-                      <Bar dataKey="count" fill="var(--color-count)" radius={4} />
-                    </BarChart>
-                  </ChartContainer>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    {t("analysis.noData")}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Muestra de personas */}
-          <div className="space-y-4">
-            <div>
-              <h2 className="text-lg font-semibold">
-                {t("analysis.samplePersons")}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                {t("analysis.sampleDesc")}
-              </p>
-            </div>
-            {results.samples.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {results.samples.map((s, idx) => (
-                  <Card key={idx}>
-                    <CardHeader className="pb-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <CardTitle className="text-base leading-tight">
-                          {s.occupation}
-                        </CardTitle>
-                        <Badge
-                          variant="outline"
-                          className="shrink-0 tabular-nums"
-                        >
-                          {s.age} {t("analysis.years")}
-                        </Badge>
-                      </div>
-                      <CardDescription>{s.municipality}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-sm">
-                      <div>
-                        <span className="font-medium text-muted-foreground">
-                          {t("analysis.profile")}:{" "}
-                        </span>
-                        {s.persona?.slice(0, 140)}
-                        {s.persona && s.persona.length > 140 ? "…" : ""}
-                      </div>
-                      <div>
-                        <span className="font-medium text-muted-foreground">
-                          {t("analysis.goals")}:{" "}
-                        </span>
-                        {s.career_goals?.slice(0, 140)}
-                        {s.career_goals && s.career_goals.length > 140
-                          ? "…"
-                          : ""}
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                {t("analysis.noSamples")}
-              </p>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Nota de honestidad */}
-      <Separator />
-      <footer className="pb-4 text-xs text-muted-foreground">
-        <p>{t("analysis.disclaimer")}</p>
-      </footer>
+      <p className="pb-2 text-xs text-muted-foreground">
+        {t("dashboard.realCounts")}
+      </p>
     </AppShell>
   )
 }

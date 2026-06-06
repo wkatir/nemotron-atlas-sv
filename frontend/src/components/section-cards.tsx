@@ -35,7 +35,7 @@ export function SectionCards({ stats, loading }: SectionCardsProps) {
   }
 
   const total = stats.total
-  const areaSummary = stats.byArea.map((a) => `${a.key || "—"}: ${a.count.toLocaleString()}`).join(" • ")
+  const areaSummary = stats.byArea.map((a) => `${a.key || "-"}: ${a.count.toLocaleString()}`).join(" / ")
   const topDepts = [...stats.byDepartment].sort((a, b) => b.count - a.count).slice(0, 3)
   const eduSample = stats.byEducation.slice(0, 4)
 

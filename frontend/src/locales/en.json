@@ -4,6 +4,8 @@
     "title": "nemotron Atlas"
   },
   "nav": {
+    "dashboard": "Home",
+    "newAnalysis": "New analysis",
     "marketAnalysis": "Market Analysis",
     "dashboardStats": "Dashboard Stats",
     "backToHome": "Back to home",
@@ -94,7 +96,38 @@
     "all": "All"
   },
   "dashboard": {
-    "title": "Dashboard — nemotron Atlas",
+    "title": "Dashboard - nemotron Atlas",
+    "heading": "Market overview (Census 2024, El Salvador)",
+    "subtitle": "Real SQL counts on the Nemotron dataset. Use the \"New analysis\" button to size a specific idea.",
+    "persons": "People",
+    "noData": "No data",
+    "totalPersons": "Total persons",
+    "totalPersonsHint": "Records in the Nemotron dataset (Census 2024)",
+    "urbanVsRural": "Urban vs Rural",
+    "urbanVsRuralHint": "Distribution by residence area",
+    "departmentsCount": "Departments",
+    "departmentsCountHint": "With data in the database",
+    "topDepartment": "Top department",
+    "byDepartmentTitle": "People by department",
+    "byDepartmentDesc": "Real SQL count, sorted high to low",
+    "byAreaTitle": "People by area",
+    "byAreaDesc": "Urban vs rural",
+    "byEducationTitle": "People by education level",
+    "byEducationDesc": "Real SQL count",
+    "bySexTitle": "People by sex",
+    "bySexDesc": "Female vs male distribution",
+    "byAgeTitle": "People by age band",
+    "byAgeDesc": "Distribution by age group",
+    "byAreaPieTitle": "People by area",
+    "byAreaPieDesc": "Urban vs rural",
+    "topMunicipalitiesTitle": "Top 10 municipalities",
+    "topMunicipalitiesDesc": "Municipalities with the most people, real SQL count",
+    "femalePct": "% Female",
+    "femalePctHint": "Share of women in the database",
+    "municipalitiesCount": "Municipalities with data",
+    "municipalitiesCountHint": "Municipalities present in the database",
+    "female": "Female",
+    "male": "Male",
     "publicStats": "Public database stats",
     "exit": "Log out",
     "goToAnalysis": "Go to analysis",
@@ -104,7 +137,25 @@
     "distributionByDeptDesc": "Real SQL count on the Nemotron dataset (Census 2024)",
     "allDepartments": "By department (all)",
     "byEducation": "By education level",
-    "realCounts": "These are real counts from the database (unfiltered). To size a specific market use the analysis screen."
+    "realCounts": "These are real counts from the database (unfiltered). To size a specific market use the analysis chat."
+  },
+  "chat": {
+    "title": "Market analysis",
+    "greeting": "Hi! Describe your product, service or target audience and I'll tell you how many people match in El Salvador (real Census 2024 data). Try one of these:",
+    "placeholder": "E.g.: English courses for urban youth in San Salvador",
+    "send": "Send",
+    "close": "Close",
+    "marketSize": "Estimated market size",
+    "topDepartments": "Top departments",
+    "ageBands": "By age band",
+    "error": "There was an error analyzing your idea. Please try again.",
+    "errorAuth": "Your session expired. Log in again to analyze.",
+    "suggestions": [
+      "Food delivery app",
+      "Clothing for adult women",
+      "English courses for young people in urban areas",
+      "Financial services for adults in San Salvador"
+    ]
   },
   "cards": {
     "loading": "Loading...",
@@ -142,5 +193,11 @@
     "label": "Language",
     "es": "Español",
     "en": "English"
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   }
 }

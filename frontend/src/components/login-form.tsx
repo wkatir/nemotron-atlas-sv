@@ -11,13 +11,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
 export function LoginForm({
   className,
@@ -53,9 +48,7 @@ export function LoginForm({
       }
     } catch (err) {
       const msg =
-        err instanceof Error
-          ? err.message
-          : t("auth.authError")
+        err instanceof Error ? err.message : t("auth.authError")
       setError(msg)
       toast.error(msg)
     } finally {
@@ -66,81 +59,95 @@ export function LoginForm({
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
-        <CardHeader>
-          <CardTitle>{isLogin ? t("auth.login") : t("auth.signup")}</CardTitle>
+        <CardHeader className="text-center">
+          <CardTitle className="text-xl">
+            {isLogin ? t("auth.login") : t("auth.signup")}
+          </CardTitle>
           <CardDescription>
             {isLogin ? t("auth.loginDesc") : t("auth.signupDesc")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit}>
-            <FieldGroup>
-              {!isLogin && (
-                <Field>
-                  <FieldLabel htmlFor="name">{t("auth.name")}</FieldLabel>
+            <div className="grid gap-6">
+              <div className="grid gap-4">
+                {!isLogin && (
+                  <div className="grid gap-2">
+                    <Label htmlFor="name">{t("auth.name")}</Label>
+                    <Input
+                      id="name"
+                      placeholder={t("auth.namePlaceholder")}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required={!isLogin}
+                      disabled={loading}
+                    />
+                  </div>
+                )}
+                <div className="grid gap-2">
+                  <Label htmlFor="email">{t("auth.email")}</Label>
                   <Input
-                    id="name"
-                    placeholder={t("auth.namePlaceholder")}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required={!isLogin}
+                    id="email"
+                    type="email"
+                    placeholder={t("auth.emailPlaceholder")}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
                     disabled={loading}
                   />
-                </Field>
-              )}
-              <Field>
-                <FieldLabel htmlFor="email">{t("auth.email")}</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder={t("auth.emailPlaceholder")}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  disabled={loading}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="password">{t("auth.password")}</FieldLabel>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={loading}
-                />
-              </Field>
-              {error && (
-                <FieldDescription className="text-destructive">
-                  {error}
-                </FieldDescription>
-              )}
-              <Field>
-                <Button type="submit" disabled={loading}>
-                  {loading
-                    ? t("auth.processing")
-                    : isLogin
-                      ? t("auth.login")
-                      : t("auth.signup")}
-                </Button>
-                <FieldDescription className="text-center">
-                  {isLogin ? t("auth.noAccountShort") + " " : t("auth.hasAccount").split("?")[0] + "? "}
-                  <button
-                    type="button"
-                    className="underline underline-offset-4 hover:text-foreground"
-                    onClick={() => {
-                      setIsLogin(!isLogin)
-                      setError(null)
-                    }}
+                </div>
+                <div className="grid gap-2">
+                  <div className="flex items-center">
+                    <Label htmlFor="password">{t("auth.password")}</Label>
+                    {isLogin && (
+                      <a
+                        href="#"
+                        className="ml-auto text-sm underline-offset-4 hover:underline"
+                        tabIndex={-1}
+                      >
+                        {t("auth.forgotPassword")}
+                      </a>
+                    )}
+                  </div>
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
                     disabled={loading}
-                  >
-                    {isLogin ? t("auth.signup") : t("auth.login")}
-                  </button>
-                </FieldDescription>
-              </Field>
-            </FieldGroup>
+                  />
+                </div>
+              </div>
+
+              {error && (
+                <p className="text-sm text-destructive text-center">{error}</p>
+              )}
+
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading
+                  ? t("auth.processing")
+                  : isLogin
+                    ? t("auth.login")
+                    : t("auth.signup")}
+              </Button>
+            </div>
+
+            <div className="mt-4 text-center text-sm">
+              {isLogin ? t("auth.noAccountShort") : t("auth.hasAccount").split("?")[0] + "?"}{" "}
+              <button
+                type="button"
+                className="underline underline-offset-4 hover:text-primary"
+                onClick={() => {
+                  setIsLogin(!isLogin)
+                  setError(null)
+                }}
+                disabled={loading}
+              >
+                {isLogin ? t("auth.signup") : t("auth.login")}
+              </button>
+            </div>
           </form>
         </CardContent>
       </Card>

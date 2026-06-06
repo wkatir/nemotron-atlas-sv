@@ -1,19 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "nemotron-atlas-api",
+  "account_id": "862a466eb72b12e342a73ae1feb6036b",
   "compatibility_date": "2026-06-06",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/index.ts",
   "observability": { "enabled": true },
   "vars": {
-    "BETTER_AUTH_URL": "http://localhost:8787",
-    "FRONTEND_URL": "http://localhost:3000"
-    // === PROD PLACEHOLDERS (for Fase 4 / Gate 4) ===
-    // Update these BEFORE running `bunx wrangler deploy` (or the script).
-    // Replace <sub> with your actual Cloudflare account subdomain (e.g. yourname).
-    // BETTER_AUTH_URL: "https://nemotron-atlas-api.<sub>.workers.dev",
-    // FRONTEND_URL: "https://nemotron-atlas-web.<sub>.workers.dev",
-    // After first backend deploy, `wrangler deploy` will print the real URL — use it to fill the frontend one too.
+    "BETTER_AUTH_URL": "https://nemotron-atlas-api.contact-862.workers.dev",
+    "FRONTEND_URL": "https://nemotron-atlas-web.contact-862.workers.dev"
   },
   "d1_databases": [
     {

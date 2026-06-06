@@ -3,8 +3,10 @@ import { useEffect } from "react"
 import { useSession } from "@/lib/auth-client"
 import { useTranslation } from "react-i18next"
 import { LoginForm } from "@/components/login-form"
-import { Skeleton } from "@/components/ui/skeleton"
 import { LanguageSwitcher } from "@/components/language-switcher"
+import { ThemeSwitcher } from "@/components/theme-switcher"
+import { Skeleton } from "@/components/ui/skeleton"
+import { DatabaseIcon } from "lucide-react"
 
 export const Route = createFileRoute("/login")({
   component: Login,
@@ -30,16 +32,20 @@ function Login() {
   }
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-6">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
         <div className="flex items-center justify-between">
-          <span className="text-lg font-semibold tracking-tight">
-            nemotron Atlas
-          </span>
-          <LanguageSwitcher />
+          <a href="/" className="flex items-center gap-2 font-semibold">
+            <DatabaseIcon className="size-5" />
+            <span>nemotron Atlas</span>
+          </a>
+          <div className="flex items-center gap-1">
+            <LanguageSwitcher />
+            <ThemeSwitcher />
+          </div>
         </div>
         <LoginForm />
-        <p className="text-center text-xs text-muted-foreground">
+        <p className="text-balance text-center text-xs text-muted-foreground">
           {t("analysis.disclaimer")}
         </p>
       </div>

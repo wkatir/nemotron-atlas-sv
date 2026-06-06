@@ -1,11 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk"
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod"
 import { z } from "zod"
 
-const MAP_MODEL = "claude-haiku-4-5"
+const DEEPSEEK_BASE_URL = "https://api.deepseek.com/anthropic"
+const DEEPSEEK_MODEL = "deepseek-v4-flash"
 
-// Schema laxo para la API: structured outputs NO soporta keywords como minimum/maximum,
-// así que acá no usamos .min()/.max(); la normalización se hace en clampMap().
 const MapApiSchema = z.object({
   occupation_keywords: z.array(z.string()),
   age_min: z.number().int(),
@@ -14,7 +12,6 @@ const MapApiSchema = z.object({
   interest_keywords: z.array(z.string()),
 })
 
-// Schema estricto para validar/normalizar el resultado final que usa el backend.
 export const MapSchema = z.object({
   occupation_keywords: z.array(z.string()),
   age_min: z.number().int().min(0).max(120),
@@ -24,9 +21,18 @@ export const MapSchema = z.object({
 })
 export type MapResult = z.infer<typeof MapSchema>
 
-const MAP_SYSTEM = `Sos un mapeador. Convertís la idea de mercado del usuario en filtros para una base
-demográfica de El Salvador. Columnas: occupation (texto libre), age (int), area ("urbano"|"rural"),
-department (14 deptos). Devolvé SOLO los filtros pedidos. NO devuelvas cantidades, conteos ni estimaciones.`
+const MAP_SYSTEM = `Sos un mapeador para una base demográfica de El Salvador (Censo 2024).
+Convertís la idea de mercado del usuario en FILTROS para dimensionar la audiencia.
+
+Reglas:
+- age_min y age_max: inferilos SIEMPRE de la idea. "jóvenes" => 18-25, "adultos jóvenes" => 26-35, "adultos" => 26-50, "mayores" => 51-90. Si no hay ninguna pista de edad, usá 18 y 70.
+- area: "urbano" o "rural" solo si la idea lo dice; si no, null.
+- occupation_keywords: dejalo VACÍO [] salvo que la idea apunte EXPLÍCITAMENTE a un oficio u ocupación de la persona (ej. "agricultores", "docentes"). NUNCA metas ahí productos, servicios, materias, marcas ni intereses (eso va en interest_keywords). Ante la duda, vacío.
+- interest_keywords: los temas/productos/intereses de la idea (es solo contexto, no filtra).
+- NO devuelvas cantidades, conteos ni estimaciones.
+
+Respondé ÚNICAMENTE con un objeto JSON válido (sin texto extra, sin markdown) con las claves:
+occupation_keywords (string[]), age_min (int), age_max (int), area ("urbano"|"rural"|null), interest_keywords (string[]).`
 
 function clampMap(raw: z.infer<typeof MapApiSchema>): MapResult {
   const lo = Math.min(Math.max(raw.age_min, 0), 120)
@@ -38,39 +44,23 @@ function clampMap(raw: z.infer<typeof MapApiSchema>): MapResult {
   })
 }
 
-/**
- * Texto libre del usuario -> filtros estructurados. NUNCA devuelve cantidades.
- * 1) Camino preferido: structured outputs nativos del SDK (beta) -> JSON garantizado por schema.
- * 2) Fallback portable: instrucción + JSON.parse + 1 reintento (sirve en cualquier modelo/versión).
- */
-export async function mapIdea(env: Env, idea: string): Promise<MapResult> {
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY })
-
-  try {
-    const msg = await client.beta.messages.parse({
-      model: MAP_MODEL,
-      max_tokens: 400,
-      system: MAP_SYSTEM,
-      messages: [{ role: "user", content: idea }],
-      output_format: betaZodOutputFormat(MapApiSchema),
-    })
-    if (msg.parsed_output) return clampMap(msg.parsed_output)
-  } catch {
-    // Si el endpoint/modelo no soporta structured outputs, caemos al fallback.
-  }
-
-  return mapIdeaFallback(client, idea)
+function createClient(env: Env) {
+  return new Anthropic({
+    apiKey: env.DEEPSEEK_API_KEY,
+    baseURL: DEEPSEEK_BASE_URL,
+  })
 }
 
-async function mapIdeaFallback(client: Anthropic, idea: string): Promise<MapResult> {
-  const sys = `${MAP_SYSTEM}
-Respondé ÚNICAMENTE con un objeto JSON válido (sin texto extra, sin markdown) con estas claves:
-occupation_keywords (string[]), age_min (int), age_max (int), area ("urbano"|"rural"|null), interest_keywords (string[]).`
+export async function mapIdea(env: Env, idea: string): Promise<MapResult> {
+  const client = createClient(env)
+
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await client.messages.create({
-      model: MAP_MODEL,
-      max_tokens: 400,
-      system: sys,
+      model: DEEPSEEK_MODEL,
+      // max_tokens es obligatorio en la API; lo ponemos al máximo del modelo
+      // (DeepSeek v4 razona con bloque "thinking", así que no debe quedar corto).
+      max_tokens: 8192,
+      system: MAP_SYSTEM,
       messages: [{ role: "user", content: idea }],
     })
     const text = res.content.find((b) => b.type === "text")?.text ?? ""
@@ -79,9 +69,7 @@ occupation_keywords (string[]), age_min (int), age_max (int), area ("urbano"|"ru
     if (start !== -1 && end !== -1) {
       try {
         return clampMap(MapApiSchema.parse(JSON.parse(text.slice(start, end + 1))))
-      } catch {
-        // reintenta una vez
-      }
+      } catch { /* retry */ }
     }
   }
   throw new Error("map_parse_failed")
@@ -96,11 +84,12 @@ export async function narrate(
   env: Env,
   payload: { total: number; breakdown: unknown; samples: unknown },
 ): Promise<string> {
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY })
+  const client = createClient(env)
   const res = await client.messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: 500,
-    system: [{ type: "text", text: NARRATE_SYSTEM, cache_control: { type: "ephemeral" } }],
+    model: DEEPSEEK_MODEL,
+    // max_tokens obligatorio; al máximo del modelo (deja lugar al razonamiento + resumen).
+    max_tokens: 8192,
+    system: NARRATE_SYSTEM,
     messages: [
       {
         role: "user",

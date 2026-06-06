@@ -4,6 +4,8 @@
     "title": "nemotron Atlas"
   },
   "nav": {
+    "dashboard": "Inicio",
+    "newAnalysis": "Nuevo análisis",
     "marketAnalysis": "Análisis de Mercado",
     "dashboardStats": "Dashboard Stats",
     "backToHome": "Volver a inicio",
@@ -94,7 +96,38 @@
     "all": "Todos"
   },
   "dashboard": {
-    "title": "Dashboard — nemotron Atlas",
+    "title": "Dashboard - nemotron Atlas",
+    "heading": "Panorama del mercado (Censo 2024, El Salvador)",
+    "subtitle": "Conteos reales vía SQL sobre el dataset Nemotron. Usá el botón \"Nuevo análisis\" para dimensionar una idea específica.",
+    "persons": "Personas",
+    "noData": "Sin datos",
+    "totalPersons": "Total personas",
+    "totalPersonsHint": "Registros del dataset Nemotron (Censo 2024)",
+    "urbanVsRural": "Urbano vs Rural",
+    "urbanVsRuralHint": "Distribución por área de residencia",
+    "departmentsCount": "Departamentos",
+    "departmentsCountHint": "Con datos en la base",
+    "topDepartment": "Departamento top",
+    "byDepartmentTitle": "Personas por departamento",
+    "byDepartmentDesc": "Conteo real vía SQL, ordenado de mayor a menor",
+    "byAreaTitle": "Personas por área",
+    "byAreaDesc": "Urbano vs rural",
+    "byEducationTitle": "Personas por nivel educativo",
+    "byEducationDesc": "Conteo real vía SQL",
+    "bySexTitle": "Personas por sexo",
+    "bySexDesc": "Distribución femenino vs masculino",
+    "byAgeTitle": "Personas por banda de edad",
+    "byAgeDesc": "Distribución por grupo etario",
+    "byAreaPieTitle": "Personas por área",
+    "byAreaPieDesc": "Urbano vs rural",
+    "topMunicipalitiesTitle": "Top 10 municipios",
+    "topMunicipalitiesDesc": "Municipios con más personas, conteo real vía SQL",
+    "femalePct": "% Femenino",
+    "femalePctHint": "Proporción de mujeres en la base",
+    "municipalitiesCount": "Municipios con datos",
+    "municipalitiesCountHint": "Municipios presentes en la base",
+    "female": "Femenino",
+    "male": "Masculino",
     "publicStats": "Stats públicas de la base",
     "exit": "Salir",
     "goToAnalysis": "Ir a análisis",
@@ -104,7 +137,25 @@
     "distributionByDeptDesc": "Conteo real vía SQL sobre el dataset Nemotron (Censo 2024)",
     "allDepartments": "Por departamento (todos)",
     "byEducation": "Por nivel educativo",
-    "realCounts": "Estos son conteos reales de la base (sin filtros). Para dimensionar un mercado específico usá la pantalla de análisis."
+    "realCounts": "Estos son conteos reales de la base (sin filtros). Para dimensionar un mercado específico usá el chat de análisis."
+  },
+  "chat": {
+    "title": "Análisis de mercado",
+    "greeting": "¡Hola! Describime tu producto, servicio o público objetivo y te digo cuántas personas encajan en El Salvador (datos reales del Censo 2024). Probá una de estas:",
+    "placeholder": "Ej: cursos de inglés para jóvenes urbanos en San Salvador",
+    "send": "Enviar",
+    "close": "Cerrar",
+    "marketSize": "Tamaño estimado del mercado",
+    "topDepartments": "Top departamentos",
+    "ageBands": "Por banda de edad",
+    "error": "Hubo un error al analizar tu idea. Intentá de nuevo.",
+    "errorAuth": "Tu sesión expiró. Iniciá sesión de nuevo para analizar.",
+    "suggestions": [
+      "App de delivery de comida",
+      "Ropa para mujeres adultas",
+      "Cursos de inglés para jóvenes en zonas urbanas",
+      "Servicios financieros para adultos en San Salvador"
+    ]
   },
   "cards": {
     "loading": "Cargando...",
@@ -142,5 +193,11 @@
     "label": "Idioma",
     "es": "Español",
     "en": "English"
+  },
+  "theme": {
+    "toggle": "Cambiar tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
   }
 }

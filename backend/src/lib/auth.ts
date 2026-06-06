@@ -10,10 +10,10 @@ export function createAuth(env: Env) {
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(getDb(env), { provider: "sqlite", schema }),
     emailAndPassword: { enabled: true },
-    trustedOrigins: [env.FRONTEND_URL],            // CSRF whitelist (cross-origin)
+    trustedOrigins: [env.FRONTEND_URL],
     advanced: isProd
-      ? { defaultCookieAttributes: { sameSite: "none", secure: true } } // cross-site en prod (https)
-      : {},                                        // local: localhost:3000<->8787 es same-site (Lax sirve)
+      ? { defaultCookieAttributes: { sameSite: "none", secure: true } }
+      : {},
   })
 }
 export type Auth = ReturnType<typeof createAuth>

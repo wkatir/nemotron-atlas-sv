@@ -83,3 +83,10 @@ Thumbs.db
 
 # Claude / AI tooling (local)
 .claude/
+
+# Internal docs / scripts (not for repo)
+DEPLOY-COMMANDS.md
+PLAN-EJECUCION-GROK.md
+PROMPT-ORQUESTADOR-GROK.md
+GATE 3 VERIFICATION SCRIPT.md
+make_seed.py

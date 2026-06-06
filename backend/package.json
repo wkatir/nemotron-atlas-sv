@@ -1,0 +1,30 @@
+{
+  "name": "nemotron-atlas-api",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --minify",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types --env-interface Env",
+    "db:auth": "better-auth generate --config ./auth.config.ts --output ./src/db/auth-schema.ts --yes",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply nemotron-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply nemotron-db --remote",
+    "db:seed:local": "wrangler d1 execute nemotron-db --local --file=../seed.sql",
+    "db:seed:remote": "wrangler d1 execute nemotron-db --remote --file=../seed.sql"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0",
+    "better-auth": "^1.6.14",
+    "drizzle-orm": "^0.45.2",
+    "hono": "^4.12.23",
+    "kysely": "^0.28.17",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@better-auth/cli": "^1.4.21",
+    "drizzle-kit": "^0.31.10",
+    "typescript": "^5.7.0",
+    "wrangler": "^4.81.1"
+  }
+}

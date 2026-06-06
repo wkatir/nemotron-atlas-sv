@@ -1,0 +1,13 @@
+{
+  "name": "nemotron-atlas-web",
+  "compatibility_date": "2026-06-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry"
+  // no d1_databases
+  // === PROD NOTE (Fase 4) ===
+  // VITE_API_URL is a Vite client env var (build-time). Set it via .env (or .env.production)
+  // BEFORE `bun run deploy` (which does `vite build && wrangler deploy`).
+  // Example (after backend deploy gives you the URL):
+  // VITE_API_URL=https://nemotron-atlas-api.<sub>.workers.dev
+  // (Local value lives in .env ; do not commit real prod URL if sensitive, but it's public anyway.)
+}

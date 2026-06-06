@@ -1,6 +1,5 @@
 const BASE = import.meta.env.VITE_API_URL
 
-// Types matching the API contract (section 7) exactly. No invented fields.
 export interface StatItem {
   key: string
   count: number

@@ -23,9 +23,8 @@ export async function runAnalysis(
   body: { idea: string; department?: string; area?: string | null },
 ) {
   const db = getDb(env)
-  const map = await mapIdea(env, body.idea)   // valida con zod; lanza si falla -> 422 en el handler
+  const map = await mapIdea(env, body.idea)
 
-  // WHERE dinámico PARAMETRIZADO (Drizzle escapa; nunca concatenes strings de usuario).
   const filters = []
   if (map.occupation_keywords.length) {
     filters.push(or(...map.occupation_keywords.map((k) => like(personas.occupation, `%${k}%`))))
@@ -48,7 +47,6 @@ export async function runAnalysis(
     .select({ key: personas.education_level, count: count() })
     .from(personas).where(where).groupBy(personas.education_level)
 
-  // Bandas de edad por CASE (parametrizado con el mismo where).
   const ageRows = await db
     .select({
       band: sql<string>`CASE
@@ -70,6 +68,6 @@ export async function runAnalysis(
     .from(personas).where(where).orderBy(sql`RANDOM()`).limit(4)
 
   const breakdown = { byDepartment, byAgeBand, byEducation }
-  const summary = await narrate(env, { total, breakdown, samples })   // narración con números REALES
+  const summary = await narrate(env, { total, breakdown, samples })
   return { total, breakdown, samples, summary }
 }

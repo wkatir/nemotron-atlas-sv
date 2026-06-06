@@ -1,6 +1,5 @@
-"use client"
-
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import { NavDocuments } from "@/components/nav-documents"
 import { NavMain } from "@/components/nav-main"
@@ -17,60 +16,55 @@ import {
 } from "@/components/ui/sidebar"
 import { LayoutDashboardIcon, ChartBarIcon, SearchIcon, DatabaseIcon, FileChartColumnIcon } from "lucide-react"
 
-const data = {
-  user: {
-    name: "Usuario Nemotron",
-    email: "atlas@nemotron.dev",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  navMain: [
-    {
-      title: "Análisis de Mercado",
-      url: "/",
-      icon: (
-        <ChartBarIcon
-        />
-      ),
-    },
-    {
-      title: "Dashboard Stats",
-      url: "/dashboard",
-      icon: (
-        <LayoutDashboardIcon
-        />
-      ),
-    },
-  ],
-  navSecondary: [
-    {
-      title: "Volver a inicio",
-      url: "/",
-      icon: (
-        <SearchIcon
-        />
-      ),
-    },
-  ],
-  documents: [
-    {
-      name: "Estadísticas Censo",
-      url: "/dashboard",
-      icon: (
-        <DatabaseIcon
-        />
-      ),
-    },
-    {
-      name: "Análisis IA",
-      url: "/",
-      icon: (
-        <FileChartColumnIcon
-        />
-      ),
-    },
-  ],
+const FALLBACK_USER = {
+  name: "Invitado",
+  email: "sin-sesion@nemotron.dev",
 }
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+
+function useNavData() {
+  const { t } = useTranslation()
+  return {
+    navMain: [
+      {
+        title: t("nav.marketAnalysis"),
+        url: "/",
+        icon: <ChartBarIcon />,
+      },
+      {
+        title: t("nav.dashboardStats"),
+        url: "/dashboard",
+        icon: <LayoutDashboardIcon />,
+      },
+    ],
+    navSecondary: [
+      {
+        title: t("nav.backToHome"),
+        url: "/",
+        icon: <SearchIcon />,
+      },
+    ],
+    documents: [
+      {
+        name: t("nav.censusStats"),
+        url: "/dashboard",
+        icon: <DatabaseIcon />,
+      },
+      {
+        name: t("nav.aiAnalysis"),
+        url: "/",
+        icon: <FileChartColumnIcon />,
+      },
+    ],
+  }
+}
+
+export function AppSidebar({
+  user,
+  ...props
+}: React.ComponentProps<typeof Sidebar> & {
+  user?: { name: string; email: string }
+}) {
+  const data = useNavData()
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -92,7 +86,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={user ?? FALLBACK_USER} />
       </SidebarFooter>
     </Sidebar>
   )

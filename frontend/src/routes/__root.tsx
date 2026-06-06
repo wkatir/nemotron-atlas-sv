@@ -2,6 +2,8 @@ import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { TanStackDevtools } from "@tanstack/react-devtools"
 import { ThemeProvider } from "next-themes"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 
 import { Toaster } from "@/components/ui/sonner"
 import appCss from "../styles.css?url"
@@ -27,18 +29,24 @@ export const Route = createRootRoute({
       },
     ],
   }),
-  notFoundComponent: () => (
-    <main className="container mx-auto p-4 pt-16">
-      <h1>404</h1>
-      <p>The requested page could not be found.</p>
-    </main>
-  ),
+  notFoundComponent: NotFound,
   shellComponent: RootDocument,
 })
 
-function RootDocument({ children }: { children: React.ReactNode }) {
+function NotFound() {
+  const { t } = useTranslation()
   return (
-    <html lang="en">
+    <main className="container mx-auto p-4 pt-16">
+      <h1>{t("notFound.title")}</h1>
+      <p>{t("notFound.message")}</p>
+    </main>
+  )
+}
+
+function RootDocument({ children }: { children: React.ReactNode }) {
+  const { i18n } = useTranslation()
+  return (
+    <html lang={i18n.language}>
       <head>
         <HeadContent />
       </head>

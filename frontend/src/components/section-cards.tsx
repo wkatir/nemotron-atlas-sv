@@ -1,4 +1,4 @@
-// @ts-nocheck -- shadcn block file (unused icons reported by strict noUnusedLocals; not rendered in our routes)
+import { useTranslation } from "react-i18next"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -17,13 +17,15 @@ interface SectionCardsProps {
 }
 
 export function SectionCards({ stats, loading }: SectionCardsProps) {
+  const { t } = useTranslation()
+
   if (loading || !stats) {
     return (
       <div className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i} className="@container/card">
             <CardHeader>
-              <CardDescription>Cargando...</CardDescription>
+              <CardDescription>{t("cards.loading")}</CardDescription>
               <div className="h-8 w-24 animate-pulse rounded bg-muted" />
             </CardHeader>
           </Card>
@@ -41,45 +43,45 @@ export function SectionCards({ stats, loading }: SectionCardsProps) {
     <div className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Total personas (Censo 2024)</CardDescription>
+          <CardDescription>{t("cards.totalPersons")}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             {total.toLocaleString()}
           </CardTitle>
           <CardAction>
             <Badge variant="outline">
               <UsersIcon />
-              Real
+              {t("cards.real")}
             </Badge>
           </CardAction>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="line-clamp-1 flex gap-2 font-medium">
-            Dataset sintético NVIDIA Nemotron
+            {t("cards.nemotronDataset")}
           </div>
           <div className="text-muted-foreground">
-            Registros demográficos anclados al censo
+            {t("cards.censusRecords")}
           </div>
         </CardFooter>
       </Card>
 
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Por área (urbano / rural)</CardDescription>
+          <CardDescription>{t("cards.byArea")}</CardDescription>
           <CardTitle className="text-xl font-semibold tabular-nums">
-            Distribución
+            {t("cards.distribution")}
           </CardTitle>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="font-medium tabular-nums">{areaSummary}</div>
-          <div className="text-muted-foreground">Conteo real vía SQL</div>
+          <div className="text-muted-foreground">{t("cards.realCount")}</div>
         </CardFooter>
       </Card>
 
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Top 3 departamentos</CardDescription>
+          <CardDescription>{t("cards.top3Departments")}</CardDescription>
           <div className="text-xl font-semibold tabular-nums">
-            {topDepts.length} destacados
+            {topDepts.length} {t("cards.highlighted")}
           </div>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
@@ -89,15 +91,15 @@ export function SectionCards({ stats, loading }: SectionCardsProps) {
               <span>{d.count.toLocaleString()}</span>
             </div>
           ))}
-          <div className="text-muted-foreground">De {stats.byDepartment.length} departamentos</div>
+          <div className="text-muted-foreground">{t("cards.of")} {stats.byDepartment.length} {t("cards.departments")}</div>
         </CardFooter>
       </Card>
 
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Niveles educativos (muestra)</CardDescription>
+          <CardDescription>{t("cards.educationLevels")}</CardDescription>
           <CardTitle className="text-xl font-semibold tabular-nums">
-            Perfil
+            {t("cards.profileLabel")}
           </CardTitle>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
@@ -107,7 +109,7 @@ export function SectionCards({ stats, loading }: SectionCardsProps) {
               <span className="tabular-nums font-medium">{e.count.toLocaleString()}</span>
             </div>
           ))}
-          <div className="text-muted-foreground">Conteo real</div>
+          <div className="text-muted-foreground">{t("cards.realCountShort")}</div>
         </CardFooter>
       </Card>
     </div>

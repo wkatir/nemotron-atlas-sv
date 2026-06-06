@@ -2,9 +2,6 @@ import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core"
 
 export * from "./auth-schema"
 
-// (Las 4 tablas de Better Auth — user/session/account/verification — las inserta
-//  el CLI en 1.7. Acá definimos la tabla de aplicación.)
-
 export const personas = sqliteTable(
   "personas",
   {

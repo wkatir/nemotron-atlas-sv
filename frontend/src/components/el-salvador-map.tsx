@@ -1,81 +1,80 @@
-import { useEffect, useState } from "react"
+import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { CircleMarker, MapContainer, TileLayer, Tooltip } from "react-leaflet"
-import "leaflet/dist/leaflet.css"
+import { geoMercator, geoPath } from "d3-geo"
+import type { ExtendedFeature, ExtendedFeatureCollection } from "d3-geo"
 
-import { Skeleton } from "@/components/ui/skeleton"
+import geoData from "@/data/el-salvador-departments.geo.json"
 
-type DeptDatum = { key: string; count: number }
+const WIDTH = 800
+const HEIGHT = 460
 
-const CENTROIDS: Record<string, [number, number]> = {
-  "Ahuachapán": [13.92, -89.85],
-  "Cabañas": [13.88, -88.63],
-  "Chalatenango": [14.04, -88.94],
-  "Cuscatlán": [13.72, -88.93],
-  "La Libertad": [13.67, -89.3],
-  "La Paz": [13.5, -88.87],
-  "La Unión": [13.34, -87.84],
-  "Morazán": [13.7, -88.1],
-  "San Miguel": [13.48, -88.18],
-  "San Salvador": [13.69, -89.19],
-  "San Vicente": [13.64, -88.78],
-  "Santa Ana": [13.99, -89.56],
-  "Sonsonate": [13.72, -89.72],
-  "Usulután": [13.35, -88.44],
+// GeoJSON de geoBoundaries: shapeName viene con prefijo "Departamento de ".
+const fc = geoData as unknown as ExtendedFeatureCollection
+
+function deptName(f: ExtendedFeature): string {
+  const raw = (f.properties as { shapeName?: string } | null)?.shapeName ?? ""
+  return raw.replace(/^Departamento de /, "").trim()
 }
 
-const MIN_RADIUS = 8
-const MAX_RADIUS = 34
-
-export function ElSalvadorMap({ data }: { data: DeptDatum[] }) {
+export function ElSalvadorMap({
+  data,
+}: {
+  data: { key: string; count: number }[]
+}) {
   const { t } = useTranslation()
-  const [mounted, setMounted] = useState(false)
+  const [hover, setHover] = useState<{ name: string; count: number } | null>(null)
 
-  useEffect(() => setMounted(true), [])
-
-  if (!mounted) {
-    return <Skeleton className="h-[400px] w-full" />
-  }
-
-  const points = data.filter((d) => CENTROIDS[d.key] !== undefined)
-  const maxCount = points.reduce((max, d) => Math.max(max, d.count), 0)
-
-  const radiusFor = (count: number) => {
-    if (maxCount <= 0) return MIN_RADIUS
-    const ratio = Math.sqrt(count / maxCount)
-    return MIN_RADIUS + ratio * (MAX_RADIUS - MIN_RADIUS)
-  }
+  const features = useMemo(() => {
+    const projection = geoMercator().fitSize([WIDTH, HEIGHT], fc)
+    const path = geoPath(projection)
+    const counts = new Map(data.map((d) => [d.key, d.count]))
+    const max = Math.max(1, ...data.map((d) => d.count))
+    return fc.features.map((f) => {
+      const name = deptName(f)
+      const count = counts.get(name) ?? 0
+      return {
+        name,
+        count,
+        d: path(f) ?? "",
+        intensity: count ? 0.18 + 0.82 * (count / max) : 0.05,
+      }
+    })
+  }, [data])
 
   return (
-    <div className="h-[400px] w-full overflow-hidden rounded-lg">
-      <MapContainer
-        center={[13.79, -88.9]}
-        zoom={8}
-        scrollWheelZoom={false}
-        className="h-full w-full"
+    <div className="relative w-full">
+      <svg
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        className="h-auto w-full"
+        role="img"
+        aria-label="El Salvador"
       >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution="&copy; OpenStreetMap"
-        />
-        {points.map((d) => (
-          <CircleMarker
-            key={d.key}
-            center={CENTROIDS[d.key]}
-            radius={radiusFor(d.count)}
-            pathOptions={{
-              color: "var(--primary)",
-              fillColor: "var(--primary)",
-              fillOpacity: 0.5,
-              weight: 1,
-            }}
-          >
-            <Tooltip>
-              {d.key}: {d.count.toLocaleString()} {t("dashboard.mapPeople")}
-            </Tooltip>
-          </CircleMarker>
-        ))}
-      </MapContainer>
+        {features.map((f) => {
+          const active = hover?.name === f.name
+          return (
+            <path
+              key={f.name}
+              d={f.d}
+              fill="var(--primary)"
+              fillOpacity={active ? 1 : f.intensity}
+              stroke="var(--background)"
+              strokeWidth={active ? 1.5 : 0.75}
+              className="cursor-pointer transition-all"
+              onMouseEnter={() => setHover({ name: f.name, count: f.count })}
+              onMouseLeave={() => setHover(null)}
+            />
+          )
+        })}
+      </svg>
+
+      {hover && (
+        <div className="pointer-events-none absolute left-3 top-3 rounded-md border bg-popover px-3 py-1.5 text-sm shadow-sm">
+          <span className="font-medium">{hover.name}</span>
+          <span className="ml-2 tabular-nums text-muted-foreground">
+            {hover.count.toLocaleString()} {t("dashboard.mapPeople")}
+          </span>
+        </div>
+      )}
     </div>
   )
 }

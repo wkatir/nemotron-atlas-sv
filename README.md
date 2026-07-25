@@ -12,7 +12,7 @@ Herramienta de dimensionamiento de mercado para El Salvador, basada en datos del
 
 ## Stack
 
-| Capa | Tecnologias |
+| Capa | Tecnologías |
 |------|-------------|
 | **Frontend** | React 19, TanStack Start, Tailwind CSS v4, shadcn/ui, Recharts, i18next (ES/EN) |
 | **Backend** | Hono, Drizzle ORM, better-auth, Zod |
@@ -31,26 +31,26 @@ Browser ──► CF Worker (SSR frontend) ──► CF Worker (API backend) ─
 
 ## Funcionalidades
 
-- **Autenticacion** — registro e inicio de sesion con email/password (better-auth, cookies cross-origin)
-- **Dashboard de stats** — visualizacion de la base demografica: por departamento, area, educacion, sexo, edad, municipio
-- **Analisis de mercado** — describe tu idea de negocio y obtenes:
-  - Filtros AI-generated (ocupacion, rango de edad, area)
+- **Autenticación** — registro e inicio de sesión con email/password (better-auth, cookies cross-origin)
+- **Dashboard de stats** — visualizacion de la base demográfica: por departamento, area, educación, sexo, edad, municipio
+- **Análisis de mercado** — describe tu idea de negocio y obtenés:
+  - Filtros AI-generated (ocupación, rango de edad, area)
   - Conteos reales via SQL sobre D1
-  - Desglose por departamento, educacion, banda de edad
+  - Desglose por departamento, educación, banda de edad
   - Muestras de personas representativas
-  - Narrativa en espanol generada por DeepSeek
-- **i18n** — interfaz en espanol e ingles
+  - Narrativa en español generada por DeepSeek
+- **i18n** — interfaz en español e ingles
 - **Dark mode** — tema claro/oscuro
 - **Responsive** — mobile-first
 
 ## API Endpoints
 
-| Metodo | Ruta | Auth | Descripcion |
+| Método | Ruta | Auth | Descripción |
 |--------|------|------|-------------|
 | GET | `/api/health` | No | Health check |
-| GET | `/api/stats` | No | Estadisticas agregadas de la base |
-| POST | `/api/analyze` | Si | Analisis de mercado con IA |
-| POST/GET | `/api/auth/*` | No | Autenticacion (better-auth) |
+| GET | `/api/stats` | No | Estadísticas agregadas de la base |
+| POST | `/api/analyze` | Sí | Análisis de mercado con IA |
+| POST/GET | `/api/auth/*` | No | Autenticación (better-auth) |
 
 ## Desarrollo local
 
@@ -96,9 +96,9 @@ bun run deploy
 ├── backend/
 │   ├── src/
 │   │   ├── index.ts          # Hono app + rutas
-│   │   ├── db/               # Drizzle schema + conexion D1
+│   │   ├── db/               # Drizzle schema + conexión D1
 │   │   └── lib/
-│   │       ├── analyze.ts    # Logica de stats + analisis
+│   │       ├── analyze.ts    # Lógica de stats + análisis
 │   │       ├── auth.ts       # better-auth config
 │   │       └── claude.ts     # DeepSeek integration (mapIdea + narrate)
 │   ├── drizzle/              # Migraciones SQL
@@ -110,7 +110,7 @@ bun run deploy
 │   │   ├── lib/              # API client, auth client
 │   │   └── locales/          # i18n (es.json, en.json)
 │   └── wrangler.jsonc        # Config Cloudflare Worker
-└── seed.sql                  # 15,000 personas sinteticas
+└── seed.sql                  # 15,000 personas sintéticas
 ```
 
 ## Licencia
